@@ -1,111 +1,157 @@
-# SensorCator Repository Analysis Report
+# AllyAAC Ecosystem Repository Analysis & Evolution Report
 
-This report provides a comprehensive review of the **SensorCator** Android application repository ([llslim/SensorCator](https://github.com/llslim/SensorCator)), including its directory layout, component architecture, algorithmic workflows, and code quality findings.
-
----
-
-## 1. Executive Summary
-The **SensorCator** (app name **A11y**) is an Android accessibility tool built to record, manage, compare, and recognize hand gestures using wearable **Movesense IMU sensors** and phone camera feeds. It implements an Augmentative and Alternative Communication (AAC) dashboard, converting classified motion patterns into Text-to-Speech (TTS) voice commands.
+This document provides a comprehensive technical overview of the **AllyAAC** repository ecosystem (`D:\projects\aac\AllyAAC\`), detailing its evolution from the legacy **SensorCator** Android application into the modern **canonical multi-modal Augmentative and Alternative Communication (AAC) platform**, its multiplatform targets (Windows Desktop WPF/C#, PWA, Android), and its latest clinical gesture innovations.
 
 ---
 
-## 2. Component Architecture
-The application is structured into three main layers: **Bluetooth & Data Capture**, **Data Processing & ML**, and **User Presentation**.
+## 1. Executive Summary & Platform Evolution
+
+Originally prototyped as an Android research tool called **SensorCator** (app package `com.tanujn45.a11y`), the project has evolved into **AllyAAC**—a unified multi-modal multiplexing AAC ecosystem:
+
+```
++----------------------------------------------------------------------------------------------------+
+|                                    ALLYAAC ECOSYSTEM EVOLUTION                                     |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|  [LEGACY: SensorCator (2024-2025)]                  [MODERN: AllyAAC Ecosystem (2026)]             |
+|  • Android-only Java prototype                      • Canonical Multi-Platform Source of Truth     |
+|  • Basic K-Means + LCS matching                     • 6-Tier Unified Algorithm Engine (Tiers 0-3)  |
+|  • Local CSV files & MP4 files                      • Modern W3C File System & Cloud Sync (v2.2.0) |
+|  • Manual offline trimming                          • Real-Time Video-to-IMU Scrubber & Dataset    |
+|  • Single-app silo                                  • Windows WPF (Edge WebView2) + PWA + Android  |
+|                                                     • Research Fine-Tuning Cloud Exchange (AWS)    |
++----------------------------------------------------------------------------------------------------+
+```
+
+---
+
+## 2. Multiplatform Workspace Architecture
+
+The modern workspace unites four coordinated platforms from a single canonical UI source of truth:
+
+```
+D:\projects\aac\AllyAAC\
+├── AllyAACUI/                 # [Canonical Source of Truth]
+│   ├── index.html             # Full-screen multi-modal dashboard & Gesture Studio
+│   ├── docs/                  # Architectural specs & clinical PRDs
+│   ├── server.js              # Port 8085 live-reload development server
+│   └── tests/                 # 60-test automated verification suite
+│
+├── AllyAAC-Windows/           # [Native Windows Desktop Host]
+│   ├── AllyAACWPF/            # C# .NET 8 WPF application with Edge WebView2
+│   ├── AllyAACSetup/          # WiX Toolset MSI installer packaging
+│   ├── AllyAAC-wiki/          # Mirrored technical specifications & PRDs
+│   └── allyaac_ui.html        # Synchronized native dashboard
+│
+├── AllyAAC-PWA/               # [Progressive Web App Target]
+│   ├── manifest.webmanifest   # Modern PWA installation manifest
+│   ├── sw.js                  # Offline cache-first Service Worker (v3.0.4)
+│   └── index.html             # Offline client deployment
+│
+└── AllyAAC-Android/           # [Native Android Target]
+    ├── app/src/main/          # Jetpack Android wrapper with CameraX & BLE
+    └── app/src/main/assets/www_ally/index.html # Bundled web assets
+```
+
+---
+
+## 3. Core Component & Architectural Layers
 
 ```mermaid
 graph TD
-    subgraph Bluetooth & Capture
-        MA[MainActivity] -->|Scan & Connect| BLE[RxBleClient]
-        BLE -->|Handles connection| MDS[Movesense MDS SDK]
-        RA[RecordActivity] -->|IMU Stream 52Hz| MDS
-        RA -->|Video Preview & Capture| CX[CameraX API]
+    subgraph Multi-Modal Hardware & Ingestion
+        MS[Movesense 2.0 9-DoF BLE @ 52Hz] -->|GATT SensorData MDS| JS_IMU[movesense.js / IMU Engine]
+        CAM[Front RGB Camera @ 30 FPS] -->|WebRTC / CameraX| MP[Google MediaPipe 3D Keypoints]
+        MIC[Audio Microphone] -->|SpeechRecognition API| SPEECH[Speech Subsystem]
     end
 
-    subgraph Data Processing & ML
-        TA[TrimVideoActivity] -->|Trims CSV| CSV[CSVFile Editor]
-        CSV -->|Smoothing| MAF[Moving Average Filter]
-        CSV -->|Velocity| DIF[Differentiation Filter]
-        KM[KMeans Classifier] -->|Discretizes 3D data| WKA[Weka SimpleKMeans]
-        KM -->|Pattern Matching| LCS[Longest Common Subsequence]
+    subgraph Synchronization & Storage Layer
+        JS_IMU --> SYNC[Timebase Synchronizer: performance.now()]
+        MP --> SYNC
+        SYNC --> SCRUB[Video-to-IMU Scrubber Workbench]
+        SYNC --> FS[W3C File System Access API]
+        FS -->|In-Place Auto-Save| CLOUD[Google Drive / OneDrive / iCloud Sync]
+        FS --> IDB[IndexedDB Persistent Handle Store]
     end
 
-    subgraph User Presentation
-        HA[HomeActivity] -->|Route to screens| RA
-        HA --> HA_AAC[AccessibleActivity]
-        HA --> HA_VIZ[VisualizationActivity]
-        HA_AAC -->|Grid Click / Recognition| TTS[TextToSpeech Engine]
-        HA_VIZ -->|Chart IMU signals| MPC[MPAndroidChart]
-        HA_VIZ -->|Side-by-side player| VV[VideoViews]
+    subgraph 6-Tier Unified Algorithm Engine
+        SYNC --> T0[Tier 0: SW-RKPIC Kinematic Rules <0.1ms]
+        SYNC --> T1[Tier 1: LCSS Sequence Matcher 5-15ms]
+        SYNC --> T2A[Tier 2A: Masked MAE Transformer 15-30ms]
+        SYNC --> T2B[Tier 2B: Triplet Metric Spasm Filter]
+        SYNC --> T2C[Tier 2C: InfoNCE CPC Multi-Stroke]
+        SYNC --> T3[Tier 3: Multimodal Cross-Attention Fusion]
+    end
+
+    subgraph User Presentation & AAC Action Dispatch
+        T0 & T1 & T2A & T2B & T2C & T3 --> DISP[handleGestureTrigger]
+        DISP --> TTS[Speech Synthesis: Browser Web Speech + Local ONNX]
+        DISP --> MSG[Message Composer & Token Chips]
+        DISP --> FLIP[180° Partner Screen Flip]
+        DISP --> IPC[Native Host IPC: WPF WebView2 / Android]
     end
 ```
 
 ---
 
-## 3. Detailed Component Breakdown
+## 4. Key Workflows & Recent Innovations (October 2026 Updates)
 
-### Core Modules and Activities
+### A. Modern File System Access & Local Cloud Synchronization
+* **W3C File System Access API (`showDirectoryPicker`)**: Communicators and clinicians can connect local or OS-synced folders (**Google Drive**, **Microsoft OneDrive**, or **iCloud Drive**).
+* **In-Place Persistence**: Calibrated gesture parameters and thresholds save directly to `allyaac_gestures.gesturepkg` (Package Specification v2.2.0) without triggering browser download bars, allowing automatic synchronization across caregiver devices.
+* **Persistent Handle Storage**: Uses browser IndexedDB (`allyaac_filesystem_store`) to retain folder access across reloads without prompting repeatedly for permissions.
+* **Auto-Discovery**: Automatically scans newly mounted folders for existing packages and offers one-click restoration.
 
-| File Path | Component Name | Responsibility |
+### B. Video-to-IMU High-Resolution Synchronization
+* **Timebase Equations**: Links 30 FPS camera frames ($\sim 33.3\text{ ms}$ interval) to 50/52 Hz IMU sensor packets ($\sim 19.2\text{--}20.0\text{ ms}$ interval) using `performance.now()` monotonic hardware clocks.
+* **Hermite Spline Interpolation**: Interpolates spatial keypoints onto a unified 50 Hz temporal grid.
+* **Bi-directional Scrubber**: Clinicians can drag the timeline playhead to scrub video frames and IMU waveforms simultaneously with sub-millisecond stepping ($\pm 1\text{ frame}$ at 33 ms).
+* **Multi-Modal Dataset Bundler**: Exports synchronized `.json` telemetry packets and `.webm` video clips for clinical benchmarking.
+
+### C. 6-Tier Gesture Recognition Engine
+The platform addresses diverse motor profiles across six mathematical paradigms:
+1. **Tier 0 (SW-RKPIC)**: Sliding-Window Rule-Based Kinematic Peak & Inclinometry state machine ($< 0.1\text{ ms}$ latency, zero training).
+2. **Tier 1 (LCSS Matcher)**: Symbolic string longest common subsequence matching using 20 K-Means centroids ($5\text{--}15\text{ ms}$).
+3. **Tier 2A (Masked MAE)**: Deep 1D-CNN transformer micro-motion reconstruction for users with severely restricted Range of Motion ($15\text{--}30\text{ ms}$).
+4. **Tier 2B (Triplet Metric Hypersphere)**: Contrastive hypersphere margin filter designed specifically to reject involuntary spasticity, athetoid tone, and tremor spasms ($15\text{--}30\text{ ms}$).
+5. **Tier 2C (InfoNCE CPC)**: Autoregressive predictive coding for continuous, multi-stroke movements ($20\text{--}40\text{ ms}$).
+6. **Tier 3 (Multimodal Fusion)**: Deep cross-attention combining 50 Hz IMU telemetry with 30 FPS MediaPipe 3D hand keypoints ($35\text{--}50\text{ ms}$, $> 98\%$ false-positive rejection).
+
+### D. AWS Research Fine-Tuning Exchange
+* **Informed Consent & PII Scrubbing**: Communicators voluntarily opt in to send anonymized gesture telemetry to the research team. Names, IP addresses, and identifying notes are stripped; salted `subjectUuid` tokens preserve privacy.
+* **Serverless AWS Backend**: AWS API Gateway, S3 pre-signed upload URLs, and SQS queue workers running on EC2 Spot (`g5.xlarge` / `g6.xlarge` NVIDIA A10G/L4 GPUs).
+* **Quantized Delivery**: Returns fine-tuned, dynamic INT8 ONNX models ($< 4.0\text{ MB}$) directly into the client's WebGPU/WASM runtime.
+
+---
+
+## 5. Architectural Comparison: Legacy SensorCator vs. Modern AllyAAC
+
+| Dimension | Legacy SensorCator Android (2024-2025) | Modern AllyAAC Multiplatform (October 2026) |
 | :--- | :--- | :--- |
-| [MainActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/MainActivity.java) | `MainActivity` | Initiates BLE scans for devices starting with `"Movesense"`. Stores previously connected devices in `SharedPreferences`. |
-| [HomeActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/HomeActivity.java) | `HomeActivity` | Main navigation hub displaying links to the Record, Accessible Gestures, Annotations, Visualizations, and Help activities. |
-| [RecordActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/RecordActivity.java) | `RecordActivity` | Captures parallel inputs: video files via CameraX (`rawVideos/`) and time-synchronized sensor data CSV files (`rawData/`). |
-| [GestureCategoryActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/GestureCategoryActivity.java) | `GestureCategoryActivity` | Manages categories (stored in `master.csv`). Sets folders for each category (e.g. `trimmedData/rest`). |
-| [GestureInstanceActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/GestureInstanceActivity.java) | `GestureInstanceActivity` | Details individual trials for a gesture category (via `master_[category].csv`). Integrates a TTS preview. |
-| [VideoListActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/VideoListActivity.java) | `VideoListActivity` | Displays recorded raw videos with thumbnails using `MediaMetadataRetriever` so the user can select files to label. |
-| [TrimVideoActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/TrimVideoActivity.java) | `TrimVideoActivity` | Trims videos and coordinates data alignment. Extracts the raw IMU data corresponding to the trimmed video interval. |
-| [VisualizationActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/VisualizationActivity.java) | `VisualizationActivity` | Plays two instance videos side-by-side while simultaneously plotting X/Y/Z sensor feeds on a single timeline. |
-| [AccessibleActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/AccessibleActivity.java) | `AccessibleActivity` | Serves as the user-facing AAC grid layout. Subscribes to the live sensor and feeds the stream to the K-Means classifier. |
+| **Target OS / Environment** | Android only (Java, minSdkVersion 26) | Cross-platform: Web/PWA, Windows 10/11 (C# WPF), Android |
+| **UI Architecture** | Native XML Activities & Fragments | High-contrast Catppuccin web UI (WCAG 2.2 AAA compliant) |
+| **IMU Ingestion** | RxBleClient + Movesense Android MDS SDK | Web Bluetooth GATT + C# BLE + Native MDS SDK |
+| **Vision Tracking** | Background CameraX MP4 video recording | Real-time 21 3D Hand Landmarks (MediaPipe) & 478 Face Mesh |
+| **Gesture Models** | Weka SimpleKMeans + LCS string matching | 6 Tiers: SW-RKPIC, LCSS, Masked MAE, Triplet, InfoNCE, Cross-Attn |
+| **Spasm Immunity** | None (spasms trigger false positive LCS matches) | ⭐ Superior: Triplet Loss Negative Margin & 1€ Tremor Filters |
+| **Storage & Sync** | Local app-specific CSV files (`master.csv`) | W3C File System Access API + Google Drive / OneDrive / iCloud |
+| **Video/IMU Alignment** | Post-hoc manual video trimming | Real-time interactive timeline scrubber & synchronized playhead |
+| **Model Fine-Tuning** | Static manual weights | AWS GPU serverless fine-tuning pipeline + INT8 ONNX export |
 
 ---
 
-## 4. Key Workflows and Algorithms
+## 6. Product Requirements Documents (PRD) Index
 
-### A. Sensor & Video Synchronization
-During recording in `RecordActivity`, the sensor clock is synchronized to Unix time via the Movesense MDS PUT contract on the `/Time` path:
-`getMds().put(timeUri, payload, ...)`
-When raw data is recorded, each sample's timestamp is formatted:
-`timestamp + index * 20L` (approx. 50Hz, corresponding to a 20ms step interval). This timestamp matching allows `TrimVideoActivity` to precisely crop the IMU CSV rows when a user crops the raw `.mp4` file.
+All canonical architecture specifications and clinical PRD documents are mirrored directly in this repository wiki:
 
-### B. Signal Preprocessing & Cleaning (`CSVFile`)
-The [CSVFile.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/CSVEditor/CSVFile.java) helper is responsible for preparing sensor records:
-* **Smoothing (`applyMovingAverage`)**: Applies a simple moving average (sliding window of size 2) over the `acc_x`, `acc_y`, and `acc_z` raw parameters to suppress jitter.
-* **Velocity Estimation (`applyDifferentiation`)**: Computes discrete derivatives ($a_{t} - a_{t-1}$) to track velocity changes.
-
-### C. Gesture Classification Strategy (`KMeans`)
-The classifier maps continuous 3D motion channels to discrete classification outputs:
-1. **Symbolic Quantization**: The raw, moving-average, and differentiated channels are grouped into 3D vectors (`x, y, z`). Weka's `SimpleKMeans` model clusters these vectors into a sequence of $N=20$ discrete "cluster IDs" (analogous to visual words).
-2. **Sequence Matching (LCS)**: The sequence of cluster IDs is compared against template sequences stored in the database. Similarity is evaluated using the **Longest Common Subsequence (LCS)** algorithm:
-   ```java
-   private double normSim(List<Integer> cluster1, List<Integer> cluster2) {
-       double lcs = this.longestCommonSubsequence(cluster1, cluster2);
-       return lcs / Math.max(cluster1.size(), cluster2.size());
-   }
-   ```
-3. **Weight Calibration**: The final confidence score is a weighted sum of similarities across channels, controlled by weights defined in custom model profiles.
-
----
-
-## 5. Key Findings and Code Issues
-
-> [!WARNING]
-> ### 1. Syntax Typo in Class Declaration
-> Inside [GestureCategoryActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/GestureCategoryActivity.java#L24), there is a syntax error in the class signature:
-> `public class git add GestureCategoryActivity extends AppCompatActivity {`
-> The prefix `"git add "` causes a compiler failure. This must be refactored to `public class GestureCategoryActivity extends AppCompatActivity {` to build the app.
-
-> [!NOTE]
-> ### 2. Bypassed BLE Scanning
-> In [MainActivity.java](file:///D:/Antigravity1x_backup/windows-projects/GestureFlow/app/src/main/java/com/tanujn45/a11y/MainActivity.java#L74-L78), the BLE scanning page is bypassed:
-> ```java
-> // bypass for testing
-> Intent intent = new Intent(this, HomeActivity.class);
-> startActivity(intent);
-> finish();
-> return;
-> ```
-> This bypass redirects users directly to `HomeActivity` upon startup, preventing BLE scanning unless they navigate back to connection pages.
-
-> [!IMPORTANT]
-> ### 3. MediaPipe Landmark Export
-> The application contains a partially commented out MediaPipe routine (`processVideosAndGenerateCSV` inside `TrimVideoActivity.java`). When active, it uses Google's `HandLandmarkerHelper` to extract 21 coordinates $(x, y, z)$ per frame and output a `*_handlandmarkerFile1234.csv` matrix. This indicates plans for combining computer-vision-based skeletal models with IMU patterns.
+| Document | Target Area & Topic | Clinical & Architecture Focus |
+| :--- | :--- | :--- |
+| **[GESTURE_STUDIO_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/GESTURE_STUDIO_PRD.md)** | Gesture Studio & 6 Tiers | Multi-tier algorithm engine (SW-RKPIC, LCSS, MAE, Triplet, InfoNCE, Cross-Attention) |
+| **[MODERN_FS_CLOUD_FINETUNING_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/MODERN_FS_CLOUD_FINETUNING_PRD.md)** | Modern Storage & AWS Pipeline | W3C File System Access API, cloud folder sync, and opt-in research fine-tuning pipeline |
+| **[AWS_CLOUD_FINETUNING_BACKEND_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/AWS_CLOUD_FINETUNING_BACKEND_PRD.md)** | AWS Cloud Architecture (Syed) | Serverless API Gateway, S3 staging, SQS queue, and EC2/SageMaker GPU worker |
+| **[FRONTEND_POC_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/FRONTEND_POC_PRD.md)** | Frontend Zero-Cost PoC | $0 tooling for testing cloud sync, consent dialogs, and mock ONNX runtime |
+| **[SPASTIC_HAND_CAMERA_RECOGNITION_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/SPASTIC_HAND_CAMERA_RECOGNITION_PRD.md)** | Camera Hand Vision & Spasticity | Adaptive 1€ tremor filter, flexor spasm shock gates, and personalized range-of-motion |
+| **[MULTIMODAL_CAMERA_IMU_FUSION_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/MULTIMODAL_CAMERA_IMU_FUSION_PRD.md)** | Vision + 9-DoF IMU Fusion | Dual-stream timebase synchronization, cross-modal verification, and 98% spasm rejection |
+| **[FACIAL_HEAD_GESTURE_CAMERA_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/FACIAL_HEAD_GESTURE_CAMERA_PRD.md)** | Facial Expressions & Head Pose | 478 3D landmarks, 52 FACS blendshapes, oromandibular dystonia filters, wink dwell gating |
+| **[MULTIMODAL_FACE_HEAD_IMU_FUSION_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/MULTIMODAL_FACE_HEAD_IMU_FUSION_PRD.md)** | Cranial Vision + Head-Mounted IMU | Vehicular wheelchair vibration cancellation, fatigue tracking, and optical-inertial sync |
+| **[PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/PRD.md)** | Core Foundation PRD | Initial baseline architecture and MVP clinical requirements |
