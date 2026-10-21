@@ -122,6 +122,11 @@ The platform addresses diverse motor profiles across six mathematical paradigms:
 * **Serverless AWS Backend**: AWS API Gateway, S3 pre-signed upload URLs, and SQS queue workers running on EC2 Spot (`g5.xlarge` / `g6.xlarge` NVIDIA A10G/L4 GPUs).
 * **Quantized Delivery**: Returns fine-tuned, dynamic INT8 ONNX models ($< 4.0\text{ MB}$) directly into the client's WebGPU/WASM runtime.
 
+### E. 6-Channel Kinematic Waveform Scrubber & Settings Diagnostic Inspector (`Alt + D`)
+* **6-Channel Dual-Axis Waveform Canvas**: Plots **Pitch** ($\theta$), **Roll** ($\phi$), **Sway** ($A_{y,\text{dyn}}$), **Magnitude Shock** ($||M|-9.8|$), **Surge** ($A_x$), and **Heave** ($A_{z,\text{dyn}}$) in real time at 50 Hz alongside an interactive frame-by-frame scrubber (`⏮ -1F`, `⏭ +1F`, `1.0x/0.5x/0.25x`, `🔁 Loop`).
+* **6-Direction 3D Spatial Reach**: Decomposes limb movement into **Upward**, **Downward**, **Forward**, **Backward**, **Left**, and **Right** excursions (cm) plus a composite 3D Euclidean vector.
+* **Settings 6-Point Diagnostic Checklist (`#tab-pane-diagnostics` / `Alt + D`)**: Built-in real-time telemetry inspector validating (1) 50 Hz stream clock & source pipe, (2) GSP `0x02` multi-sample unpacking & $G \leftrightarrow \text{m/s}^2$ scale normalization, (3) 3D $\text{atan2}$ inclinometry bounds, (4) 3D gravity-compensated dynamic forces ($g_y = g\cos\theta\sin\phi$, $g_z = g\cos\theta\cos\phi$), (5) 6-direction spatial reach solver, and (6) waveform canvas & scrubber state, with one-click **`⚡ Test 6-Ch Sweep`** and **`🔧 Auto-Fix & Tare`**.
+
 ---
 
 ## 5. Architectural Comparison: Legacy SensorCator vs. Modern AllyAAC
@@ -146,6 +151,7 @@ All canonical architecture specifications and clinical PRD documents are mirrore
 
 | Document | Target Area & Topic | Clinical & Architecture Focus |
 | :--- | :--- | :--- |
+| **[MOVEMENT_CALCULATIONS.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/MOVEMENT_CALCULATIONS.md)** | 6-Ch Waveform, 3D Reach & Diagnostics | 3D gravity compensation, 6-direction reach math, and Settings 6-Point Diagnostic Checklist (`Alt + D`) |
 | **[GESTURE_STUDIO_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/GESTURE_STUDIO_PRD.md)** | Gesture Studio & 6 Tiers | Multi-tier algorithm engine (SW-RKPIC, LCSS, MAE, Triplet, InfoNCE, Cross-Attention) |
 | **[MODERN_FS_CLOUD_FINETUNING_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/MODERN_FS_CLOUD_FINETUNING_PRD.md)** | Modern Storage & AWS Pipeline | W3C File System Access API, cloud folder sync, and opt-in research fine-tuning pipeline |
 | **[AWS_CLOUD_FINETUNING_BACKEND_PRD.md](file:///D:/projects/aac/AllyAAC/AllyAAC-Windows/AllyAAC-wiki/AWS_CLOUD_FINETUNING_BACKEND_PRD.md)** | AWS Cloud Architecture (Syed) | Serverless API Gateway, S3 staging, SQS queue, and EC2/SageMaker GPU worker |
